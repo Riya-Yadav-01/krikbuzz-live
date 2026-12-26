@@ -1,0 +1,116 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String       @id @default(uuid())
+  email        String       @unique
+  passwordHash String
+  name         String
+  role         Role         @default(FAN)
+  createdAt    DateTime     @default(now())
+  predictions  Prediction[]
+  chatMessages ChatMessage[]
+
+  @@index([email])
+}
+
+enum Role {
+  FAN
+  ADMIN
+}
+
+model Match {
+  id          String       @id @default(cuid())
+  title       String
+  status      MatchStatus  @default(SCHEDULED)
+  team1       String
+  team2       String
+  currentInnings Int       @default(1)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  balls       Ball[]
+  predictions Prediction[]
+  chatMessages ChatMessage[]
+  inningsSummaries InningsSummary[]
+
+  @@index([status])
+}
+
+enum MatchStatus {
+  SCHEDULED
+  LIVE
+  INNINGS_BREAK
+  COMPLETED
+}
+
+model Ball {
+  id          String   @id @default(uuid())
+  matchId     String
+  match       Match    @relation(fields: [matchId], references: [id])
+  seq         Int
+  innings     Int
+  overNumber  Int
+  ballInOver  Int      // 1-6 (legal deliveries only)
+  batsmanName String
+  bowlerName  String
+  runs        Int      // runs off this ball
+  extras      Int      @default(0)
+  extraType   String?  // wide, no-ball, bye, leg-bye
+  isWicket    Boolean  @default(false)
+  wicketType  String?
+  commentary  String?
+  totalRuns   Int      // cumulative runs at this point
+  totalWickets Int     // cumulative wickets
+  createdAt   DateTime @default(now())
+
+  @@unique([matchId, seq])
+  @@index([matchId, seq])
+  @@index([matchId, innings, overNumber])
+}
+
+model Prediction {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  matchId   String
+  match     Match    @relation(fields: [matchId], references: [id])
+  innings   Int
+  over      Int      // over number being predicted (1-based)
+  bucket    String   // "0-5", "6-10", "11+"
+  locked    Boolean  @default(false)
+  score     Int?     // null until scored
+  createdAt DateTime @default(now())
+
+  @@unique([userId, matchId, innings, over])
+  @@index([matchId, innings, over])
+}
+
+model ChatMessage {
+  id          String   @id @default(uuid())
+  matchId     String
+  match       Match    @relation(fields: [matchId], references: [id])
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  text        String
+  moderated   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@index([matchId, createdAt])
+}
+
+model InningsSummary {
+  id        String   @id @default(uuid())
+  matchId   String
+  match     Match    @relation(fields: [matchId], references: [id])
+  innings   Int
+  summary   String
+  createdAt DateTime @default(now())
+
+  @@unique([matchId, innings])
+}
