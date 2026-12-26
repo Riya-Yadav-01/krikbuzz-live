@@ -3,8 +3,6 @@ import { getMatches } from '@/lib/api';
 import { Match } from '@/lib/types';
 import MatchCard from '@/components/MatchCard';
 
-export const revalidate = 10;
-
 async function fetchMatches(): Promise<Match[]> {
   try {
     const { matches } = await getMatches();

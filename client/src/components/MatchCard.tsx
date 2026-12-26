@@ -16,12 +16,9 @@ export default function MatchCard({ match }: { match: Match }) {
           {match.status === 'LIVE' ? '● LIVE' : match.status.replace('_', ' ')}
         </span>
       </div>
-
-      {(match.totalRuns !== undefined) && (
+      {match.totalRuns !== undefined && (
         <div className="mt-2">
-          <p className="text-2xl font-bold text-green-400">
-            {match.totalRuns}<span className="text-gray-500 text-lg">/{match.totalWickets}</span>
-          </p>
+          <p className="text-2xl font-bold text-green-400">{match.totalRuns}<span className="text-gray-500 text-lg">/{match.totalWickets}</span></p>
           <p className="text-xs text-gray-500 mt-0.5">{match.overs} overs</p>
         </div>
       )}

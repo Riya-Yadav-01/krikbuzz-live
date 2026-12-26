@@ -1,28 +1,16 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-@layer base {
-  :root {
-    --color-green: #16a34a;
-    --color-red: #dc2626;
-    --color-yellow: #ca8a04;
-  }
-}
+@import "tailwindcss";
 
 @layer utilities {
   .scrollbar-hide::-webkit-scrollbar { display: none; }
   .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
 }
 
-/* Smooth ball feed animations */
 @keyframes slideIn {
   from { opacity: 0; transform: translateY(-8px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 .ball-enter { animation: slideIn 0.25s ease-out; }
 
-/* Focus ring */
 *:focus-visible {
   outline: 2px solid #16a34a;
   outline-offset: 2px;
