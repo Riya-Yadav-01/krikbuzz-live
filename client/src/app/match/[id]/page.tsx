@@ -2,7 +2,11 @@ import { notFound } from "next/navigation";
 import { getMatch, getBalls, getChatHistory, getLeaderboard, getInningsSummary } from "@/lib/api";
 import MatchClient from "@/components/MatchClient";
 
-export default async function MatchPage({ params }) {
+export default async function MatchPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   try {
     const id = (await params).id;
     const [matchData, ballsData, chatData, leaderboardData, summaryData] = await Promise.all([
